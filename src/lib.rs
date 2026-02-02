@@ -107,7 +107,7 @@ pub use version::version_info;
 
 pub mod config;
 pub mod cpl;
-mod dataset;
+pub mod dataset;
 mod driver;
 pub mod errors;
 mod gcp;
@@ -127,7 +127,7 @@ pub mod vector;
 pub mod version;
 pub mod vsi;
 
-pub use dataset::{Dataset, DatasetCapability};
+pub use dataset::{Dataset, DatasetCapability, GDAL_OF_THREAD_SAFE};
 pub use geo_transform::{GeoTransform, GeoTransformEx};
 pub use options::{DatasetOptions, GdalOpenFlags};
 #[cfg(any(major_ge_4, all(major_is_3, minor_ge_10)))]

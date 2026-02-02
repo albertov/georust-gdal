@@ -378,6 +378,40 @@ impl Drop for Dataset {
     }
 }
 
+/// GDAL_OF_THREAD_SAFE flag from RFC 101 (GDAL 3.10+)
+/// Enables thread-safe dataset access without external synchronization.
+pub const GDAL_OF_THREAD_SAFE: u32 = 0x400;
+
+/// A thread-safe GDAL dataset wrapper.
+///
+/// Unlike `Dataset`, this type implements `Send + Sync` because it was
+/// opened with `GDAL_OF_THREAD_SAFE` flag per GDAL RFC 101.
+///
+/// # Safety
+///
+/// Thread safety is guaranteed by GDAL when opened with GDAL_OF_THREAD_SAFE.
+/// The wrapper does NOT implement Send+Sync yet (that's workspace-2tc.46.2).
+pub struct ThreadSafeDataset {
+    inner: Dataset,
+}
+
+impl ThreadSafeDataset {
+    /// Open a dataset with thread-safe access enabled.
+    ///
+    /// Uses GDAL_OF_THREAD_SAFE flag for concurrent access support.
+    ///
+    /// # Errors
+    /// Returns error if dataset cannot be opened (same as Dataset::open).
+    pub fn open<P: AsRef<Path>>(path: P) -> Result<Self> {
+        todo!("ThreadSafeDataset::open")
+    }
+
+    /// Access the underlying dataset for read operations.
+    pub fn dataset(&self) -> &Dataset {
+        todo!("ThreadSafeDataset::dataset")
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use gdal_sys::GDALAccess;
