@@ -8,7 +8,7 @@ use gdal_sys::{CPLErr, GDALDatasetH, GDALMajorObjectH};
 
 use crate::cpl::CslStringList;
 use crate::errors::{GdalError, Result};
-use crate::options::DatasetOptions;
+use crate::options::{DatasetOptions, GdalOpenFlags};
 use crate::raster::RasterCreationOptions;
 use crate::utils::{_last_cpl_err, _last_null_pointer_err, _path_to_c_string, _string};
 use crate::{
@@ -403,12 +403,17 @@ impl ThreadSafeDataset {
     /// # Errors
     /// Returns error if dataset cannot be opened (same as Dataset::open).
     pub fn open<P: AsRef<Path>>(path: P) -> Result<Self> {
-        todo!("ThreadSafeDataset::open")
+        let options = DatasetOptions {
+            open_flags: GdalOpenFlags::GDAL_OF_THREAD_SAFE,
+            ..DatasetOptions::default()
+        };
+        let inner = Dataset::open_ex(path, options)?;
+        Ok(ThreadSafeDataset { inner })
     }
 
     /// Access the underlying dataset for read operations.
     pub fn dataset(&self) -> &Dataset {
-        todo!("ThreadSafeDataset::dataset")
+        &self.inner
     }
 }
 
