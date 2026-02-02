@@ -417,6 +417,23 @@ impl ThreadSafeDataset {
     }
 }
 
+/// SAFETY: ThreadSafeDataset wraps a Dataset opened with GDAL_OF_THREAD_SAFE flag.
+/// Per GDAL RFC 101, datasets opened with this flag guarantee thread-safe read access
+/// to raster data. The internal synchronization is handled by GDAL itself, making it
+/// safe to send ThreadSafeDataset across thread boundaries.
+///
+/// Note: This is NOT safe for regular Dataset which lacks these guarantees.
+unsafe impl Send for ThreadSafeDataset {}
+
+/// SAFETY: ThreadSafeDataset wraps a Dataset opened with GDAL_OF_THREAD_SAFE flag.
+/// Per GDAL RFC 101, datasets opened with this flag guarantee thread-safe read access
+/// from multiple threads simultaneously. GDAL handles the internal locking required
+/// for concurrent read operations.
+///
+/// This enables `Arc<ThreadSafeDataset>` to be shared across threads, with each thread
+/// able to safely call read-only methods like `rasterband()` and `read_raster()`.
+unsafe impl Sync for ThreadSafeDataset {}
+
 #[cfg(test)]
 mod tests {
     use gdal_sys::GDALAccess;
